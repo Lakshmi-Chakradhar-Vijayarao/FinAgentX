@@ -14,3 +14,5 @@ data/metadata/embeddings/
 # Noise
 __pycache__/
 .DS_Store
+
+.streamlit/

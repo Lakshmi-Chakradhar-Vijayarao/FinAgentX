@@ -1,64 +1,53 @@
-import csv
 from pathlib import Path
-from collections import deque
-from typing import Dict, List
+import csv
 
 
 class RiskMemory:
-    """
-    Lightweight temporal memory for risk evolution.
-    Optimized for single-entity demo and fast execution.
-    """
+    def __init__(self, storage_path: Path):
+        self.storage_path = storage_path
+        self.storage_path.mkdir(parents=True, exist_ok=True)
 
-    WINDOW = 3  # industry-standard rolling window
+    def _file(self, entity: str) -> Path:
+        return self.storage_path / f"{entity}.csv"
 
-    def __init__(self, root: Path):
-        self.root = root
-        self.root.mkdir(parents=True, exist_ok=True)
+    def append(self, entity: str, record: dict):
+        file = self._file(entity)
+        write_header = not file.exists()
 
-    def _path(self, entity: str) -> Path:
-        return self.root / f"{entity}.csv"
-
-    def append(self, entity: str, record: Dict):
-        path = self._path(entity)
-        exists = path.exists()
-
-        with path.open("a", newline="") as f:
-            writer = csv.DictWriter(
-                f,
-                fieldnames=["timestamp", "risk_score", "risk_band", "severity"]
-            )
-            if not exists:
+        with open(file, "a", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=record.keys())
+            if write_header:
                 writer.writeheader()
             writer.writerow(record)
 
-    def last_n(self, entity: str) -> List[float]:
-        path = self._path(entity)
-        if not path.exists():
+    def history(self, entity: str):
+        file = self._file(entity)
+        if not file.exists():
             return []
 
-        rows = list(csv.DictReader(path.open()))
-        scores = [float(r["risk_score"]) for r in rows]
-        return scores[-self.WINDOW:]
+        with open(file) as f:
+            reader = csv.DictReader(f)
+            return list(reader)
 
     def compute_delta(self, entity: str, current: float):
-        scores = self.last_n(entity)
-        if not scores:
+        hist = self.history(entity)
+        if not hist:
             return None
-        return round(current - scores[-1], 3)
+        return current - float(hist[-1]["risk_score"])
 
-    def trend(self, entity: str) -> str:
-        scores = self.last_n(entity)
-        if len(scores) < 3:
+    def trend(self, entity: str):
+        hist = self.history(entity)
+        if len(hist) < 2:
             return "INSUFFICIENT_DATA"
+        return (
+            "UPWARD"
+            if float(hist[-1]["risk_score"]) > float(hist[-2]["risk_score"])
+            else "DOWNWARD"
+        )
 
-        a, b, c = scores
-        if a < b < c:
-            return "ACCELERATING"
-        if a > b > c:
-            return "COOLING"
-        if all(s >= 0.5 for s in scores):
-            return "PERSISTENT_HIGH"
-        if c - b > 0.3:
-            return "SPIKE"
-        return "STABLE"
+    def regime(self, entity: str):
+        hist = self.history(entity)
+        if not hist:
+            return "UNKNOWN"
+        avg = sum(float(h["risk_score"]) for h in hist) / len(hist)
+        return "ELEVATED" if avg > 0.7 else "NORMAL"

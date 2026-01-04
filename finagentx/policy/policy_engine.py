@@ -1,30 +1,23 @@
-import yaml
-from pathlib import Path
-
-
 class PolicyEngine:
     """
-    Minimal, auditable policy engine.
+    Escalation-aware governance policy.
     """
 
-    def __init__(self, policy_path: Path):
-        if policy_path.exists():
-            self.rules = yaml.safe_load(policy_path.read_text()) or {}
-        else:
-            self.rules = {}
+    def decide(self, abnormal: float, z_score: float | None) -> str:
+        # Below expected behavior
+        if abnormal < 0:
+            return "GREEN"
 
-    def evaluate(self, signal):
-        actions = []
+        # Early-stage uncertainty
+        if z_score is None or z_score == 0.0:
+            return "AMBER"
 
-        for rule in self.rules.get("rules", []):
-            cond = rule.get("if", {})
-            matched = True
+        # Strong statistical escalation
+        if z_score >= 2.0:
+            return "RED"
 
-            for key, val in cond.items():
-                if not hasattr(signal, key) or getattr(signal, key) != val:
-                    matched = False
+        # Mild escalation
+        if z_score >= 1.0:
+            return "AMBER"
 
-            if matched:
-                actions.append(rule.get("then", {}))
-
-        return actions
+        return "GREEN"

@@ -1,37 +1,46 @@
+from finagentx.reporting.risk_drivers import infer_risk_drivers
+
+
 def explain(signal) -> str:
-    lines = []
+    """
+    Full governance explanation.
+    Used for audit trails, regulators, and executive review.
+    """
 
-    lines.append(f"Entity: {signal.entity}")
-    lines.append(f"Severity: {signal.severity}")
-    lines.append(f"Risk Band: {signal.risk_band}")
-    lines.append(f"Risk Score: {signal.risk_score}")
+    drivers = infer_risk_drivers(signal)
 
-    if signal.delta_risk is not None:
-        lines.append(f"Δ Risk: {signal.delta_risk}")
+    escalation = getattr(signal, "escalation_level", "STABLE")
+    z = getattr(signal, "abnormal_z", 0.0)
 
-    if hasattr(signal, "trend"):
-        lines.append(f"Trend: {signal.trend}")
+    return f"""
+GOVERNANCE SUMMARY
+==================
+Entity: {signal.entity}
+Fiscal Period: {signal.fiscal_year} ({signal.period_type})
 
-    lines.append("")
-    lines.append("Explanation:")
+Decision Band: {signal.decision_band}
+Escalation Level: {escalation}
 
-    if signal.severity == "HIGH":
-        lines.append(
-            "The system detected a semantic tail-risk shift in the disclosure. "
-            "Although numerical score changes may appear moderate, the system "
-            "is operating in a high-risk regime where persistence matters more "
-            "than magnitude."
-        )
+RISK METRICS
+============
+Risk Score: {signal.risk_score:.3f}
+Expected Baseline: {signal.expected_drift:.3f}
+Abnormal Drift: {signal.abnormal_drift:.3f}
+Statistical Z-Score: {z:.2f}
 
-    elif signal.severity == "MEDIUM":
-        lines.append(
-            "Moderate disclosure changes were detected, indicating emerging risk. "
-            "Continued monitoring is recommended."
-        )
+DISCLOSURE ATTRIBUTION
+=====================
+{chr(10).join(f"- {d}" for d in drivers)}
 
-    else:
-        lines.append(
-            "No material disclosure risk detected. Current filing aligns with historical patterns."
-        )
+INTERPRETATION
+==============
+The governance posture reflects disclosure-driven risk dynamics
+observed across reporting periods. Decisions are derived from
+comparative abnormality and persistence rather than absolute values.
 
-    return "\n".join(lines)
+IMPORTANT NOTE
+==============
+FinAgentX does not forecast outcomes or financial performance.
+It explains disclosure behavior and governance posture with
+full auditability and reproducibility.
+"""

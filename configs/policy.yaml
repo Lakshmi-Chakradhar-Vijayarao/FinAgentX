@@ -1,11 +1,16 @@
-rules:
-  - if:
-      severity: HIGH
-    then:
-      action: ESCALATE
-      owner: RiskCommittee
+version: 1
 
-  - if:
-      trend: PERSISTENT_HIGH
-    then:
-      action: PRIORITY_REVIEW
+decision_policy:
+  LOW:
+    GREEN: [0.0, 0.6]
+    AMBER: [0.6, 1.0]
+
+  MEDIUM:
+    AMBER: [0.0, 0.4]
+    RED: [0.4, 1.0]
+
+  HIGH:
+    RED: [0.0, 1.0]
+
+fallback:
+  decision_band: UNKNOWN
