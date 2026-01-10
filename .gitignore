@@ -16,3 +16,27 @@ __pycache__/
 .DS_Store
 
 .streamlit/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv/
+
+# OS
+.DS_Store
+
+# Data artifacts (keep structure, not contents)
+data/artifacts/figures/*
+data/artifacts/reports/*
+data/signals/*
+data/risk_memory/*
+
+# Models (optional – keep if you want reproducibility)
+# data/metadata/risk_model.joblib
+
+# IDE
+.vscode/
+.idea/
