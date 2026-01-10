@@ -1,22 +1,3 @@
-# Runtime artifacts
-data/artifacts/
-data/risk_memory/
-data/signals/
-
-# Real inputs
-data/raw/
-data/processed/
-data/inputs/
-
-# Embedding cache
-data/metadata/embeddings/
-
-# Noise
-__pycache__/
-.DS_Store
-
-.streamlit/
-
 # Python
 __pycache__/
 *.pyc
@@ -28,15 +9,18 @@ __pycache__/
 # OS
 .DS_Store
 
-# Data artifacts (keep structure, not contents)
+# IDE
+.vscode/
+.idea/
+
+# Data artifacts (generated)
 data/artifacts/figures/*
 data/artifacts/reports/*
 data/signals/*
 data/risk_memory/*
 
-# Models (optional – keep if you want reproducibility)
-# data/metadata/risk_model.joblib
+# Large raw fixtures (keep structure only)
+data/fixtures/*.txt
 
-# IDE
-.vscode/
-.idea/
+# Models (optional – comment out if you want to include)
+# data/metadata/risk_model.joblib
