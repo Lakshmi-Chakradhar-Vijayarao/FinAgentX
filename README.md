@@ -1,3 +1,5 @@
+> **Status (Nov 2026): early portfolio build (Jan 2026), archived.** Built before my research practice (held-out evaluation, baselines first). The description below overstates it: there is no LLM or agent, no test suite, and the risk model uses hand-set weights. Kept as an architecture sketch only. Current research: [Lakshmi-Chakradhar-Vijayarao](https://github.com/Lakshmi-Chakradhar-Vijayarao).
+
 ---
 
 # **FinAgentX**
